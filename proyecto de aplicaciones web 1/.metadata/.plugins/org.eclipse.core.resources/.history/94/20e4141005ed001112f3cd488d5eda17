@@ -1,0 +1,41 @@
+package com.alquiler.autos.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.alquiler.autos.service.AlquilerService;
+
+@RestController
+@RequestMapping("/api/alquileres")
+@CrossOrigin(origins = "*")
+public class AlquilerController {
+
+    @Autowired
+    private AlquilerService alquilerService;
+
+    @GetMapping("/auto/{autoId}/horarios")
+    public List> obtenerHorarios(
+            @PathVariable Long autoId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha
+    ) {
+        return alquilerService.obtenerHorariosDia(autoId, fecha);
+    }
+
+    @GetMapping("/auto/{autoId}")
+    public List<Alquiler> listarPorAuto(@PathVariable Long autoId) {
+        return alquilerService.listarAlquileresPorAuto(autoId);
+    }
+
+    @PostMapping("/auto/{autoId}")
+    public ResponseEntity<?> alquilarAuto(@PathVariable Long autoId, @RequestBody Alquiler alquiler) {
+        try {
+            Alquiler guardado = alquilerService.crearAlquiler(autoId, alquiler);
+            return ResponseEntity.status(HttpStatus.CREATED).body(guardado);
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
+        } catch (RuntimeException ex) {
+            return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+        }
+    }
+}

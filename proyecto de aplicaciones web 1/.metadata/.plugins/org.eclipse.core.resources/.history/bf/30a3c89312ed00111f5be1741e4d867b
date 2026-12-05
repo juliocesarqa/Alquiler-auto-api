@@ -1,0 +1,100 @@
+package com.alquiler.autos.controller;
+
+import com.alquiler.autos.model.Auto;
+import com.alquiler.autos.repository.AutoRepository;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/autos")
+public class AutoController {
+
+    private final AutoRepository autoRepository;
+
+    public AutoController(AutoRepository autoRepository) {
+        this.autoRepository = autoRepository;
+    }
+
+    @GetMapping
+    public List<Auto> listarTodos() {
+        return autoRepository.findAll();
+    }
+
+    @PostMapping(value = "/admin", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> crearAuto(
+            @RequestParam("modelo") String modelo,
+            @RequestParam("color") String color,
+            @RequestParam("placa") String placa,
+            @RequestParam("cajaCambios") String cajaCambios,
+            @RequestParam("capacidad") int capacidad,
+            @RequestParam(value = "usaGasolina", defaultValue = "false") boolean usaGasolina,
+            @RequestParam(value = "disponibilidad", defaultValue = "false") boolean disponibilidad,
+            @RequestParam("foto") MultipartFile foto
+    ) {
+        if (foto == null || foto.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "La foto del auto es obligatoria."));
+        }
+
+        try {
+            Path carpetaUploads = Paths.get("src/main/resources/static/images");
+            Files.createDirectories(carpetaUploads);
+
+            String nombreOriginal = foto.getOriginalFilename() != null
+                    ? foto.getOriginalFilename().replaceAll("[^a-zA-Z0-9._-]", "_")
+                    : "auto.jpg";
+            String nombreArchivo = System.currentTimeMillis() + "_" + nombreOriginal;
+            Path destino = carpetaUploads.resolve(nombreArchivo);
+            Files.copy(foto.getInputStream(), destino, StandardCopyOption.REPLACE_EXISTING);
+
+            Auto auto = new Auto();
+            auto.setModelo(modelo.trim());
+            auto.setColor(color.trim());
+            auto.setPlaca(placa.trim().toUpperCase());
+            auto.setCajaCambios(cajaCambios);
+            auto.setCapacidad(capacidad);
+            auto.setUsaGasolina(usaGasolina);
+            auto.setDisponibilidad(disponibilidad);
+            auto.setImagen("/images/" + nombreArchivo);
+
+            Auto guardado = autoRepository.save(auto);
+            return ResponseEntity.ok(guardado);
+        } catch (IOException e) {
+            return ResponseEntity.internalServerError().body(Map.of("error", "No se pudo guardar la imagen."));
+        }
+    }
+
+    @PutMapping("/admin/{id}")
+    public ResponseEntity<?> actualizarAuto(@PathVariable Long id, @RequestBody Auto datos) {
+        return autoRepository.findById(id)
+                .map(auto -> {
+                    auto.setModelo(datos.getModelo());
+                    auto.setColor(datos.getColor());
+                    auto.setPlaca(datos.getPlaca());
+                    auto.setCajaCambios(datos.getCajaCambios());
+                    auto.setCapacidad(datos.getCapacidad());
+                    auto.setUsaGasolina(datos.isUsaGasolina());
+                    auto.setDisponibilidad(datos.isDisponibilidad());
+                    if (datos.getImagen() != null && !datos.getImagen().isBlank()) {
+                        auto.setImagen(datos.getImagen());
+                    }
+                    return ResponseEntity.ok(autoRepository.save(auto));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/admin/{id}")
+    public ResponseEntity<?> eliminarAuto(@PathVariable Long id) {
+        if (!autoRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        autoRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+}

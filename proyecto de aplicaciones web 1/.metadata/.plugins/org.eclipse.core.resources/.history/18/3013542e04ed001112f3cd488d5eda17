@@ -1,0 +1,5 @@
+package com.alquiler.autos.controller;
+
+public class AlquilerController {
+
+}

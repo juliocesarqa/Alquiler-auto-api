@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DriveFlow — Administración</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2942;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    header {
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .nav-link {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .nav-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 1.35rem;
+    }
+    h1, h2 { font-size: 1.18rem; margin-bottom: 0.9rem; }
+
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-top: 0.75rem; margin-bottom: 0.3rem; }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.75rem;
+      border-radius: 9px;
+      font-size: 0.9rem;
+    }
+
+    .checks { display: flex; gap: 1.2rem; margin-top: 0.9rem; }
+    .check-item { display: flex; align-items: center; gap: 0.45rem; font-size: 0.88rem; cursor: pointer; }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 1.2rem;
+      border: none;
+      background: var(--accent);
+      color: #06253b;
+      font-weight: 700;
+      padding: 0.72rem;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-submit:hover { background: var(--accent-hover); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      padding: 0.72rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { color: var(--muted); font-weight: 600; }
+
+    .btn-sm {
+      border: none;
+      border-radius: 7px;
+      padding: 0.36rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-toggle { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-del { background: rgba(239, 68, 68, 0.16); color: #f87171; margin-left: 0.35rem; }
+
+    .msg { margin-top: 0.8rem; font-size: 0.85rem; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">DriveFlow Admin</div>
+    <a class="nav-link" href="/main">Página principal</a>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h1>Agregar nuevo auto</h1>
+      <form id="formAuto" onsubmit="guardarAuto(event)">
+        <label for="modelo">Modelo</label>
+        <input type="text" id="modelo" required placeholder="Ej. Hyundai Accent" />
+
+        <label for="color">Color</label>
+        <input type="text" id="color" required placeholder="Ej. Blanco" />
+
+        <label for="placa">Placa</label>
+        <input type="text" id="placa" required placeholder="Ej. XYZ-987" />
+
+        <label for="cajaCambios">Caja de cambios</label>
+        <select id="cajaCambios">
+          <option value="Manual">Manual</option>
+          <option value="Automática">Automática</option>
+        </select>
+
+        <label for="capacidad">Capacidad (pasajeros)</label>
+        <input type="number" id="capacidad" min="1" max="15" value="5" required />
+
+        <div class="checks">
+          <label class="check-item">
+            <input type="checkbox" id="usaGasolina" checked />
+            Usa gasolina
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="disponibilidad" checked />
+            Disponible
+          </label>
+        </div>
+
+        <button type="submit" class="btn-submit">Guardar auto</button>
+        <div id="msgAdmin" class="msg"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Autos registrados</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Modelo</th>
+              <th>Placa</th>
+              <th>Color</th>
+              <th>Caja</th>
+              <th>Cap.</th>
+              <th>Gasolina</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaAutos"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_AUTOS = '/api/autos';
+
+    async function listarAutosAdmin() {
+      const res = await fetch(API_AUTOS);
+      const autos = await res.json();
+      const tbody = document.getElementById('tablaAutos');
+      tbody.innerHTML = '';
+
+      autos.forEach(auto => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${auto.modelo}</td>
+          <td><strong>${auto.placa}</strong></td>
+          <td>${auto.color}</td>
+          <td>${auto.cajaCambios}</td>
+          <td>${auto.capacidad}</td>
+          <td>${auto.usaGasolina ? 'Sí' : 'No'}</td>
+          <td>${auto.disponibilidad ? 'Disponible' : 'No disp.'}</td>
+          <td>
+            <button class="btn-sm btn-toggle" onclick='cambiarDisponibilidad(${JSON.stringify(auto)})'>
+              ${auto.disponibilidad ? 'Desactivar' : 'Activar'}
+            </button>
+            <button class="btn-sm btn-del" onclick="eliminarAuto(${auto.id})">Eliminar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function guardarAuto(e) {
+      e.preventDefault();
+      const body = {
+        modelo: document.getElementById('modelo').value.trim(),
+        color: document.getElementById('color').value.trim(),
+        placa: document.getElementById('placa').value.trim().toUpperCase(),
+        cajaCambios: document.getElementById('cajaCambios').value,
+        capacidad: parseInt(document.getElementById('capacidad').value, 10),
+        usaGasolina: document.getElementById('usaGasolina').checked,
+        disponibilidad: document.getElementById('disponibilidad').checked
+      };
+
+      const res = await fetch(`${API_AUTOS}/admin`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      const msg = document.getElementById('msgAdmin');
+      msg.style.display = 'block';
+      if (res.ok) {
+        e.target.reset();
+        document.getElementById('capacidad').value = 5;
+        document.getElementById('usaGasolina').checked = true;
+        document.getElementById('disponibilidad').checked = true;
+        msg.style.color = '#4ade80';
+        msg.textContent = 'Auto guardado correctamente.';
+        listarAutosAdmin();
+      } else {
+        msg.style.color = '#f87171';
+        msg.textContent = 'Error al guardar (verifica que la placa no esté repetida).';
+      }
+    }
+
+    async function cambiarDisponibilidad(auto) {
+      await fetch(`${API_AUTOS}/admin/${auto.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...auto, disponibilidad: !auto.disponibilidad })
+      });
+      listarAutosAdmin();
+    }
+
+    async function eliminarAuto(id) {
+      await fetch(`${API_AUTOS}/admin/${id}`, { method: 'DELETE' });
+      listarAutosAdmin();
+    }
+
+    listarAutosAdmin();
+  </script>
+</body>
+</html>

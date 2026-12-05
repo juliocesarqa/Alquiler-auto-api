@@ -1,0 +1,48 @@
+package com.alquiler.autos.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import com.alquiler.autos.model.Auto;
+import com.alquiler.autos.service.AutoService;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/autos")
+@CrossOrigin(origins = "*")
+public class AutoController {
+
+    @Autowired
+    private AutoService autoService;
+
+
+    @GetMapping
+    public List<Auto> listarAutos(@RequestParam(defaultValue = "false") boolean soloDisponibles) {
+        if (soloDisponibles) {
+            return autoService.listarDisponibles();
+        }
+        return autoService.listarTodos();
+    }
+
+    @GetMapping("/{id}")
+    public Auto obtenerAuto(@PathVariable Long id) {
+        return autoService.obtenerPorId(id);
+    }
+
+    @PostMapping("/admin")
+    public Auto crearAuto(@RequestBody Auto auto) {
+        return autoService.guardar(auto);
+    }
+
+    @PutMapping("/admin/{id}")
+    public Auto actualizarAuto(@PathVariable Long id, @RequestBody Auto auto) {
+        auto.setId(id);
+        return autoService.guardar(auto);
+    }
+
+    @DeleteMapping("/admin/{id}")
+    public void eliminarAuto(@PathVariable Long id) {
+        autoService.eliminar(id);
+    }
+}

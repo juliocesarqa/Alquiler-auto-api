@@ -1,0 +1,61 @@
+package com.alquiler.autos.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import com.alquiler.autos.model.Usuario;
+
+import com.alquiler.autos.repository.UsuarioRepository;
+
+@Service
+public class UsuarioService {
+	
+	@Autowired
+	UsuarioRepository usuRepo;
+	
+	public List<Usuario> listarUsuario(){
+		return usuRepo.findAll();
+	}
+	
+	public Usuario obtenerUsuario(Long id) {
+		return usuRepo.findById(id).orElse(null);
+	}
+	
+	public Usuario guardarUsuario(Usuario us) {
+		return usuRepo.save(us);
+	}
+	
+	public void eliminarUsuario(Long id) {
+		usuRepo.deleteById(id);
+	}
+	public Usuario updateUsuario(Long id, Usuario dato) {
+		
+	return usuRepo.findById(id).map(usuarioExistente->{
+			usuarioExistente.setNombre(dato.getNombre());
+			usuarioExistente.setApellido(dato.getApellido());
+			usuarioExistente.setCorreo(dato.getCorreo());
+			usuarioExistente.setContraseña(dato.getContraseña());
+			usuarioExistente.setFechaRegistro(dato.getFechaRegistro());
+			return usuRepo.save(usuarioExistente);
+		}).orElse(null);
+	
+	}
+	
+	public Usuario validarLogin(String correo, String contraseña) {
+	    return usuRepo.findByCorreoAndContraseña(correo, contraseña).orElse(null);
+	}
+
+	public Usuario updateUsuario(Long id, Usuario datosNuevos) {
+	    return usuRepo.findById(id).map(usuarioExistente -> {
+	        usuarioExistente.setNombre(datosNuevos.getNombre());
+	        usuarioExistente.setApellido(datosNuevos.getApellido());
+	        usuarioExistente.setCorreo(datosNuevos.getCorreo());
+	        usuarioExistente.setContraseña(datosNuevos.getContraseña());
+	        return usuRepo.save(usuarioExistente);
+	    }).orElse(null);
+	}
+	
+	
+
+}

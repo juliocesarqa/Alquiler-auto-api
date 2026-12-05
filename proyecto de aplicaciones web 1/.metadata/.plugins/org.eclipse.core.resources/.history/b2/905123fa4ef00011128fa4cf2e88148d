@@ -1,0 +1,21 @@
+package com.alquiler.autos.model;
+
+public class Rol {
+	@Entity
+	@Table(name = "roles")
+	public class Rol {
+
+	    @Id
+	    @GeneratedValue(strategy = GenerationType.IDENTITY)
+	    private Long idRol;
+
+	    @Column(nullable = false, unique = true)
+	    private String nombreRol;
+
+	    private String descripcion;
+
+	    // Constructor vacío requerido por JPA
+	    public Rol() {
+	    }
+
+}

@@ -1,0 +1,21 @@
+package com.alquiler.autos.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import com.alquiler.autos.model.Usuario;
+
+import com.alquiler.autos.repository.UsuarioRepository;
+
+@Service
+public class UsuarioService {
+	
+	@Autowired
+	UsuarioRepository usuRepo;
+	
+	public List<Usuario> listarUsuario(){
+		return usuRepo.findAll();
+	}
+	
+	
+
+}

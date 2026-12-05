@@ -1,0 +1,5 @@
+package com.alquiler.autos.service;
+
+public class AutoService {
+
+}

@@ -1,0 +1,18 @@
+package com.alquiler.autos.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@Controller
+public class VistaController {
+
+    @GetMapping({"/", "/main"})
+    public String paginaPrincipal() {
+        return "main/index";
+    }
+
+    @GetMapping("/admin")
+    public String panelAdmin() {
+        return "admin/panel";
+    }
+}

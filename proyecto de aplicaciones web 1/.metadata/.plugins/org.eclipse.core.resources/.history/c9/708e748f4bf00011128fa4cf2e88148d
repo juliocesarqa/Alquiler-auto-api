@@ -1,0 +1,5 @@
+package com.alquiler.autos.repository;
+
+public interface UsuarioRepository {
+
+}

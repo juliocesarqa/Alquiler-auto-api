@@ -1,0 +1,59 @@
+package com.alquiler.autos.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.alquiler.autos.service.UsuarioService;
+
+@RestController
+@RequestMapping("/api/usuarios")
+public class UsuarioController {
+	@Autowired
+	UsuarioService usuService;
+	
+	@GetMapping
+    public ResponseEntity<List<Usuario>> listarUsuarios() {
+        List<Usuario> usuarios = usuarioService.listarUsuario();
+        return ResponseEntity.ok(usuarios); // Devuelve 200 OK + lista
+    }
+
+    // 2. OBTENER POR ID (GET http://localhost:8080/api/usuarios/1)
+    @GetMapping("/{id}")
+    public ResponseEntity<Usuario> obtenerUsuario(@PathVariable Long id) {
+        Usuario usuario = usuarioService.obtenerUsuario(id);
+        if (usuario != null) {
+            return ResponseEntity.ok(usuario); // Devuelve 200 OK + usuario
+        }
+        return ResponseEntity.notFound().build(); // Devuelve 404 Not Found
+    }
+
+    // 3. CREAR NUEVO (POST http://localhost:8080/api/usuarios)
+    @PostMapping
+    public ResponseEntity<Usuario> guardarUsuario(@RequestBody Usuario usuario) {
+        Usuario nuevoUsuario = usuarioService.guardarUsuario(usuario);
+        return ResponseEntity.status(HttpStatus.CREATED).body(nuevoUsuario); // Devuelve 201 Created
+    }
+
+    // 4. ACTUALIZAR (PUT http://localhost:8080/api/usuarios/1)
+    @PutMapping("/{id}")
+    public ResponseEntity<Usuario> actualizarUsuario(@PathVariable Long id, @RequestBody Usuario usuario) {
+        Usuario actualizado = usuarioService.updateUsuario(id, usuario);
+        if (actualizado != null) {
+            return ResponseEntity.ok(actualizado); // Devuelve 200 OK + usuario actualizado
+        }
+        return ResponseEntity.notFound().build(); // Devuelve 404 si el ID no existe
+    }
+
+    // 5. ELIMINAR (DELETE http://localhost:8080/api/usuarios/1)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminarUsuario(@PathVariable Long id) {
+        Usuario existente = usuarioService.obtenerUsuario(id);
+        if (existente != null) {
+            usuarioService.eliminarUsuario(id);
+            return ResponseEntity.noContent().build(); // Devuelve 204 No Content (borrado exitoso)
+        }
+        return ResponseEntity.notFound().build(); // Devuelve 404 si el ID no existe
+    }
+
+}

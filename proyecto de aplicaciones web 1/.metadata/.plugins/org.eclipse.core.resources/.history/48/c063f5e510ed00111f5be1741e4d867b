@@ -1,0 +1,88 @@
+package com.alquiler.autos.model;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "autos")
+public class Auto {
+	@Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String modelo;
+    private String color;
+    private boolean usaGasolina;
+    private int capacidad;
+    private boolean disponibilidad;
+    private String cajaCambios;
+
+    @Column(unique = true, nullable = false)
+    private String placa;
+
+    public Auto() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getModelo() {
+        return modelo;
+    }
+
+    public void setModelo(String modelo) {
+        this.modelo = modelo;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
+    }
+
+    public boolean isUsaGasolina() {
+        return usaGasolina;
+    }
+
+    public void setUsaGasolina(boolean usaGasolina) {
+        this.usaGasolina = usaGasolina;
+    }
+
+    public int getCapacidad() {
+        return capacidad;
+    }
+
+    public void setCapacidad(int capacidad) {
+        this.capacidad = capacidad;
+    }
+
+    public boolean isDisponibilidad() {
+        return disponibilidad;
+    }
+
+    public void setDisponibilidad(boolean disponibilidad) {
+        this.disponibilidad = disponibilidad;
+    }
+
+    public String getCajaCambios() {
+        return cajaCambios;
+    }
+
+    public void setCajaCambios(String cajaCambios) {
+        this.cajaCambios = cajaCambios;
+    }
+
+    public String getPlaca() {
+        return placa;
+    }
+
+    public void setPlaca(String placa) {
+        this.placa = placa;
+    }
+}

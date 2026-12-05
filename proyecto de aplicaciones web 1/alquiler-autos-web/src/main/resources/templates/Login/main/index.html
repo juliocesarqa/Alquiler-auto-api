@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DriveFlow — Alquiler de Autos</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2942;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    header {
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .nav-link {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .nav-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+    .hero { margin-bottom: 1.8rem; }
+    .hero h1 { font-size: 1.85rem; margin-bottom: 0.35rem; }
+    .hero p { color: var(--muted); font-size: 0.95rem; }
+
+    .grid-autos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.45); }
+
+    .car-img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
+    .modelo { font-size: 1.15rem; font-weight: 700; }
+    .placa {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.6rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .badge-no { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+    .specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      background: rgba(11, 17, 32, 0.45);
+      padding: 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .specs span strong { color: var(--text); font-weight: 600; }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #06253b;
+      font-weight: 700;
+      padding: 0.72rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      padding: 1.5rem;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 1.5rem; cursor: pointer; }
+    .close-btn:hover { color: var(--text); }
+
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-top: 0.85rem; margin-bottom: 0.35rem; }
+    input[type="date"], input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.62rem 0.78rem;
+      border-radius: 9px;
+      font-size: 0.92rem;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.55rem;
+    }
+    .slot-btn {
+      padding: 0.58rem 0.45rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .slot-free { background: var(--surface-2); color: var(--text); }
+    .slot-free:hover { border-color: var(--accent); }
+    .slot-selected { background: var(--accent); color: #06253b; border-color: var(--accent); }
+    .slot-busy {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.25);
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .msg { margin-top: 0.9rem; font-size: 0.88rem; padding: 0.65rem 0.85rem; border-radius: 9px; display: none; }
+    .msg.ok { display: block; background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .msg.err { display: block; background: rgba(239, 68, 68, 0.15); color: #f87171; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">DriveFlow</div>
+    <a class="nav-link" href="/admin">Administración</a>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Flota de autos</h1>
+      <p>Elige un auto, revisa las horas libres y reserva tu franja horaria.</p>
+    </section>
+
+    <section id="listaAutos" class="grid-autos"></section>
+  </main>
+
+  <div id="modalReserva" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitulo">Alquilar auto</h2>
+        <button class="close-btn" onclick="cerrarModal()">&times;</button>
+      </div>
+
+      <label for="clienteNombre">Nombre del cliente</label>
+      <input type="text" id="clienteNombre" placeholder="Ej. Luis Paredes" />
+
+      <label for="fechaReserva">Fecha de alquiler</label>
+      <input type="date" id="fechaReserva" onchange="cargarHorarios()" />
+
+      <label>Horarios (disponibles habilitados; ocupados bloqueados)</label>
+      <div id="contenedorHorarios" class="slots-grid"></div>
+
+      <div style="margin-top: 1.2rem;">
+        <button id="btnConfirmar" class="btn-primary" onclick="confirmarAlquiler()" disabled>
+          Confirmar alquiler
+        </button>
+      </div>
+      <div id="mensajeReserva" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_AUTOS = '/api/autos';
+    const API_ALQUILERES = '/api/alquileres';
+
+    let autoSeleccionado = null;
+    let franjaSeleccionada = null;
+
+    async function cargarAutos() {
+      const res = await fetch(API_AUTOS);
+      const autos = await res.json();
+      const cont = document.getElementById('listaAutos');
+      cont.innerHTML = '';
+
+      if (!autos.length) {
+        cont.innerHTML = '<p style="color: var(--muted)">No hay autos registrados. Ve a Administración para agregar uno.</p>';
+        return;
+      }
+
+      autos.forEach(auto => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div>
+            <img class="car-img" src="${auto.imagen}" alt="${auto.modelo}" />
+            <div class="card-top" style="margin-top: 0.85rem;">
+              <div>
+                <div class="modelo">${auto.modelo}</div>
+                <span class="badge ${auto.disponibilidad ? 'badge-ok' : 'badge-no'}">
+                  ${auto.disponibilidad ? 'Disponible' : 'No disponible'}
+                </span>
+              </div>
+              <span class="placa">${auto.placa}</span>
+            </div>
+
+            <div class="specs" style="margin-top: 0.85rem;">
+              <span>Color: <strong>${auto.color}</strong></span>
+              <span>Caja: <strong>${auto.cajaCambios}</strong></span>
+              <span>Gasolina: <strong>${auto.usaGasolina ? 'Sí' : 'No'}</strong></span>
+              <span>Capacidad: <strong>${auto.capacidad} pers.</strong></span>
+            </div>
+          </div>
+
+          <button class="btn-primary" ${!auto.disponibilidad ? 'disabled' : ''}
+            onclick='abrirModal(${JSON.stringify(auto)})'>
+            ${auto.disponibilidad ? 'Seleccionar y alquilar' : 'No disponible'}
+          </button>
+        `;
+        cont.appendChild(card);
+      });
+    }
+
+    function abrirModal(auto) {
+      autoSeleccionado = auto;
+      franjaSeleccionada = null;
+      document.getElementById('modalTitulo').textContent = `Alquilar: ${auto.modelo} (${auto.placa})`;
+      document.getElementById('btnConfirmar').disabled = true;
+      const msg = document.getElementById('mensajeReserva');
+      msg.className = 'msg';
+      msg.textContent = '';
+
+      const fechaInput = document.getElementById('fechaReserva');
+      if (!fechaInput.value) {
+        fechaInput.value = new Date().toISOString().split('T')[0];
+      }
+
+      document.getElementById('modalReserva').classList.add('open');
+      cargarHorarios();
+    }
+
+    function cerrarModal() {
+      document.getElementById('modalReserva').classList.remove('open');
+    }
+
+    async function cargarHorarios() {
+      if (!autoSeleccionado) return;
+      const fecha = document.getElementById('fechaReserva').value;
+      if (!fecha) return;
+
+      franjaSeleccionada = null;
+      document.getElementById('btnConfirmar').disabled = true;
+
+      const cont = document.getElementById('contenedorHorarios');
+      cont.innerHTML = '<span style="color: var(--muted); font-size: 0.85rem;">Cargando horarios...</span>';
+
+      const res = await fetch(`${API_ALQUILERES}/auto/${autoSeleccionado.id}/horarios?fecha=${fecha}`);
+      const slots = await res.json();
+      cont.innerHTML = '';
+
+      slots.forEach(slot => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const inicio = slot.horaInicio.slice(0, 5);
+        const fin = slot.horaFin.slice(0, 5);
+        btn.textContent = `${inicio} - ${fin}`;
+
+        if (!slot.seleccionable || !slot.disponible) {
+          btn.className = 'slot-btn slot-busy';
+          btn.disabled = true;
+          btn.title = 'Horario ocupado';
+        } else {
+          btn.className = 'slot-btn slot-free';
+          btn.onclick = () => seleccionarSlot(btn, fecha, slot.horaInicio, slot.horaFin);
+        }
+
+        cont.appendChild(btn);
+      });
+    }
+
+    function seleccionarSlot(btn, fecha, horaInicio, horaFin) {
+      document.querySelectorAll('.slot-btn.slot-selected').forEach(b => {
+        b.classList.remove('slot-selected');
+        b.classList.add('slot-free');
+      });
+      btn.classList.remove('slot-free');
+      btn.classList.add('slot-selected');
+
+      const hIni = horaInicio.length === 5 ? `${horaInicio}:00` : horaInicio;
+      const hFin = horaFin.length === 5 ? `${horaFin}:00` : horaFin;
+
+      franjaSeleccionada = {
+        fechaInicio: `${fecha}T${hIni}`,
+        fechaFin: `${fecha}T${hFin}`
+      };
+      document.getElementById('btnConfirmar').disabled = false;
+    }
+
+    async function confirmarAlquiler() {
+      const clienteNombre = document.getElementById('clienteNombre').value.trim();
+      const msg = document.getElementById('mensajeReserva');
+
+      if (!clienteNombre) {
+        msg.className = 'msg err';
+        msg.textContent = 'Ingresa el nombre del cliente.';
+        return;
+      }
+      if (!franjaSeleccionada) {
+        msg.className = 'msg err';
+        msg.textContent = 'Selecciona un horario disponible.';
+        return;
+      }
+
+      const res = await fetch(`${API_ALQUILERES}/auto/${autoSeleccionado.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          clienteNombre,
+          fechaInicio: franjaSeleccionada.fechaInicio,
+          fechaFin: franjaSeleccionada.fechaFin
+        })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        msg.className = 'msg ok';
+        msg.textContent = 'Alquiler registrado. Ese horario ahora está bloqueado.';
+        document.getElementById('clienteNombre').value = '';
+        await cargarHorarios();
+      } else {
+        msg.className = 'msg err';
+        msg.textContent = data.error || 'No se pudo registrar el alquiler.';
+        await cargarHorarios();
+      }
+    }
+	
+		const sesion = JSON.parse(sessionStorage.getItem('usuarioLogueado'));
+	    if (!sesion) {
+	        window.location.href = '/login';
+	    }
+	
+
+    cargarAutos();
+  </script>
+</body>
+</html>

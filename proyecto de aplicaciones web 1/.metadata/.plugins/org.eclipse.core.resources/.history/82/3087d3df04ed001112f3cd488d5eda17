@@ -1,0 +1,78 @@
+package com.alquiler.autos.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.alquiler.autos.model.Alquiler;
+import com.alquiler.autos.model.Auto;
+import com.alquiler.autos.repository.AlquilerRepository;
+import com.alquiler.autos.repository.AutoRepository;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.*;
+
+@Service
+public class AlquilerService {
+
+    @Autowired
+    private AlquilerRepository alquilerRepository;
+
+    @Autowired
+    private AutoRepository autoRepository;
+
+    public List<Alquiler> listarAlquileresPorAuto(Long autoId) {
+        return alquilerRepository.findByAutoId(autoId);
+    }
+
+    public List> obtenerHorariosDia(Long autoId, LocalDate fecha) {
+        List<Alquiler> reservas = alquilerRepository.findByAutoId(autoId);
+        List> resultado = new ArrayList<>();
+
+        for (int hora = 8; hora < 20; hora++) {
+            LocalDateTime slotInicio = LocalDateTime.of(fecha, LocalTime.of(hora, 0));
+            LocalDateTime slotFin = slotInicio.plusHours(1);
+
+            boolean ocupado = reservas.stream().anyMatch(r ->
+                    r.getFechaInicio() != null && r.getFechaFin() != null
+                            && r.getFechaInicio().isBefore(slotFin)
+                            && r.getFechaFin().isAfter(slotInicio)
+            );
+
+            Map<String, Object> slot = new LinkedHashMap<>();
+            slot.put("horaInicio", slotInicio.toLocalTime().toString());
+            slot.put("horaFin", slotFin.toLocalTime().toString());
+            slot.put("disponible", !ocupado);
+            slot.put("seleccionable", !ocupado);
+            resultado.add(slot);
+        }
+
+        return resultado;
+    }
+
+    public Alquiler crearAlquiler(Long autoId, Alquiler alquiler) {
+        Auto auto = autoRepository.findById(autoId)
+                .orElseThrow(() -> new RuntimeException("Auto no encontrado"));
+
+        if (!auto.isDisponibilidad()) {
+            throw new RuntimeException("El auto no está disponible");
+        }
+
+        if (alquiler.getFechaInicio() == null || alquiler.getFechaFin() == null
+                || !alquiler.getFechaInicio().isBefore(alquiler.getFechaFin())) {
+            throw new RuntimeException("Rango de horario inválido");
+        }
+
+        List<Alquiler> choques = alquilerRepository.buscarSolapamientos(
+                autoId, alquiler.getFechaInicio(), alquiler.getFechaFin()
+        );
+
+        if (!choques.isEmpty()) {
+            throw new IllegalStateException("El horario seleccionado ya está ocupado");
+        }
+
+        alquiler.setAuto(auto);
+        return alquilerRepository.save(alquiler);
+    }
+}

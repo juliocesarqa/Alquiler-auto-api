@@ -1,0 +1,40 @@
+package com.alquiler.autos.model;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "autos")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Auto {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String modelo;
+
+    @Column(nullable = false)
+    private String color;
+
+    @Column(nullable = false)
+    private boolean usaGasolina;
+
+    @Column(nullable = false)
+    private int capacidad;
+
+    @Column(nullable = false)
+    private boolean disponibilidad;
+
+    @Column(nullable = false)
+    private String cajaCambios;
+
+    @Column(nullable = false, unique = true)
+    private String placa;
+
+    @Column(nullable = false)
+    private String imagen;
+}

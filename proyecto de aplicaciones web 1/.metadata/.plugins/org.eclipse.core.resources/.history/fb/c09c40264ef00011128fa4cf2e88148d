@@ -1,0 +1,5 @@
+package com.alquiler.autos.model;
+
+public class Rol {
+
+}

@@ -1,0 +1,11 @@
+package com.alquiler.autos.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.alquiler.autos.model.Auto;
+
+import java.util.List;
+
+public interface AutoRepository extends JpaRepository<Auto, Long> {
+    List<Auto> findByDisponibilidadTrue();
+}
